@@ -102,7 +102,10 @@ export function createRequestHandler({ dataPath, fetchImpl = fetch } = {}) {
 
   return async (req, res) => {
     const reqUrl = new URL(req.url || '/', `http://${req.headers?.host || 'localhost'}`);
-    const pathname = reqUrl.pathname;
+    const rewrittenPath = reqUrl.searchParams.get('__apiPath');
+    const pathname = rewrittenPath !== null
+      ? `/api/${rewrittenPath.replace(/^\/+/, '')}`
+      : reqUrl.pathname;
 
     try {
       if (pathname === '/api/health' && req.method === 'GET') {

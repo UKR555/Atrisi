@@ -158,4 +158,16 @@ test('Vercel serverless entry point exports a valid request handler and serves /
   await handler({ url: '/api/health', method: 'GET', headers: { host: 'atrisi.vercel.app' } }, mockRes);
   assert.equal(statusCode, 200);
   assert.match(body, /"ok":true/);
+
+  // Also simulate Vercel rewrite destination /api/index.js?__apiPath=workspace
+  let wsStatus = 0;
+  let wsBody = '';
+  const mockRes2 = {
+    writeHead(code) { wsStatus = code; },
+    setHeader() {},
+    end(chunk) { wsBody = String(chunk || ''); }
+  };
+  await handler({ url: '/api/index.js?__apiPath=workspace', method: 'GET', headers: { host: 'atrisi.vercel.app' } }, mockRes2);
+  assert.equal(wsStatus, 200);
+  assert.match(wsBody, /"applications":/);
 });
