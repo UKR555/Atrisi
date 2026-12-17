@@ -2,15 +2,15 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeResumeAgainstJD, buildActionQueue, generateFollowUpDraft } from './src/analyzer.js';
-import { searchLiveJobs } from './src/jobSearch.js';
-import { extractTextFromPdfBuffer } from './src/pdfParser.js';
-import { generateCoachSuggestions } from './src/llmCoach.js';
-import { WorkspaceStore } from './src/store.js';
+import { analyzeResumeAgainstJD, buildActionQueue, generateFollowUpDraft } from './analyzer.js';
+import { searchLiveJobs } from './jobSearch.js';
+import { extractTextFromPdfBuffer } from './pdfParser.js';
+import { generateCoachSuggestions } from './llmCoach.js';
+import { WorkspaceStore } from './store.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -101,7 +101,7 @@ export function createRequestHandler({ dataPath, fetchImpl = fetch } = {}) {
   const store = new WorkspaceStore(dataPath);
 
   return async (req, res) => {
-    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const reqUrl = new URL(req.url || '/', `http://${req.headers?.host || 'localhost'}`);
     const pathname = reqUrl.pathname;
 
     try {
@@ -336,13 +336,4 @@ export function createRequestHandler({ dataPath, fetchImpl = fetch } = {}) {
 
 export function createAppServer({ dataPath, fetchImpl = fetch } = {}) {
   return http.createServer(createRequestHandler({ dataPath, fetchImpl }));
-}
-
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
-if (isMain) {
-  const PORT = Number(process.env.PORT) || 3456;
-  const server = createAppServer();
-  server.listen(PORT, '127.0.0.1', () => {
-    console.log(`NextStep AI running at http://127.0.0.1:${PORT}`);
-  });
 }

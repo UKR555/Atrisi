@@ -7,9 +7,15 @@ import { analyzeResumeAgainstJD } from './analyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+  process.env.VERCEL_ENV ||
+  process.env.NOW_REGION ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const TMP_DATA_PATH = path.join(os.tmpdir(), 'nextstep-workspace.json');
 const DEFAULT_DATA_PATH = IS_SERVERLESS
-  ? path.join(os.tmpdir(), 'nextstep-workspace.json')
+  ? TMP_DATA_PATH
   : path.resolve(__dirname, '..', 'data', 'workspace.json');
 
 function isoDaysOffset(offsetDays) {
@@ -124,32 +130,76 @@ Qualifications:
 export class WorkspaceStore {
   constructor(filePath = DEFAULT_DATA_PATH) {
     this.filePath = filePath;
-    this.ensureInitialized();
+    this.memoryFallback = null;
   }
 
   ensureInitialized() {
-    const dir = path.dirname(this.filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    if (!fs.existsSync(this.filePath)) {
-      this.write(createDemoSeed());
+    if (this.memoryFallback) return;
+    try {
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      if (!fs.existsSync(this.filePath)) {
+        this.write(createDemoSeed());
+      }
+    } catch {
+      // Fallback to /tmp if the primary directory is read-only (e.g. serverless environment)
+      if (this.filePath !== TMP_DATA_PATH) {
+        this.filePath = TMP_DATA_PATH;
+        try {
+          if (!fs.existsSync(this.filePath)) {
+            fs.writeFileSync(this.filePath, JSON.stringify(createDemoSeed(), null, 2), 'utf8');
+          }
+          return;
+        } catch {
+          // Fall through to in-memory seed
+        }
+      }
+      this.memoryFallback = createDemoSeed();
     }
   }
 
   read() {
     this.ensureInitialized();
-    const raw = fs.readFileSync(this.filePath, 'utf8');
-    return JSON.parse(raw);
+    if (this.memoryFallback) {
+      return structuredClone(this.memoryFallback);
+    }
+    try {
+      const raw = fs.readFileSync(this.filePath, 'utf8');
+      return JSON.parse(raw);
+    } catch {
+      const seed = createDemoSeed();
+      this.memoryFallback = seed;
+      return structuredClone(seed);
+    }
   }
 
   write(data) {
-    const dir = path.dirname(this.filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+    if (this.memoryFallback) {
+      this.memoryFallback = structuredClone(data);
+      return data;
     }
-    fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2), 'utf8');
-    return data;
+    try {
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2), 'utf8');
+      return data;
+    } catch {
+      if (this.filePath !== TMP_DATA_PATH) {
+        this.filePath = TMP_DATA_PATH;
+        try {
+          fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2), 'utf8');
+          return data;
+        } catch {
+          // Fall through to in-memory
+        }
+      }
+      this.memoryFallback = structuredClone(data);
+      return data;
+    }
   }
 
   updateResume({ candidateName, targetRole, resumeText }) {
@@ -161,7 +211,6 @@ export class WorkspaceStore {
       updatedAt: new Date().toISOString()
     };
 
-    // Recompute match scores for all tracked applications when the resume updates
     data.applications = data.applications.map((app) => ({
       ...app,
       updatedAt: new Date().toISOString(),

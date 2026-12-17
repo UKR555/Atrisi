@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createAppServer } from '../server.js';
+import { createAppServer } from '../src/appHandler.js';
 
 async function startTestServer() {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nextstep-test-'));
@@ -144,7 +144,18 @@ test('API lifecycle: health, workspace seed, analyze, create, update, export CSV
   }
 });
 
-test('Vercel serverless entry point exports a valid request handler', async () => {
+test('Vercel serverless entry point exports a valid request handler and serves /api/health', async () => {
   const { default: handler } = await import('../api/index.js');
   assert.equal(typeof handler, 'function');
+
+  let statusCode = 0;
+  let body = '';
+  const mockRes = {
+    writeHead(code) { statusCode = code; },
+    setHeader() {},
+    end(chunk) { body = String(chunk || ''); }
+  };
+  await handler({ url: '/api/health', method: 'GET', headers: { host: 'atrisi.vercel.app' } }, mockRes);
+  assert.equal(statusCode, 200);
+  assert.match(body, /"ok":true/);
 });
