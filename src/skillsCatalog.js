@@ -1,0 +1,103 @@
+export const SKILL_CATEGORIES = {
+  languages: [
+    { name: 'JavaScript', aliases: ['javascript', 'js', 'es6', 'ecmascript'] },
+    { name: 'TypeScript', aliases: ['typescript', 'ts'] },
+    { name: 'Python', aliases: ['python', 'py', 'python3'] },
+    { name: 'Java', aliases: ['java'] },
+    { name: 'C++', aliases: ['c++', 'cpp'] },
+    { name: 'C', aliases: ['c language', 'embedded c'] },
+    { name: 'C#', aliases: ['c#', 'csharp', 'dotnet', '.net'] },
+    { name: 'Go', aliases: ['golang', 'go language'] },
+    { name: 'Rust', aliases: ['rust'] },
+    { name: 'SQL', aliases: ['sql', 'structured query language'] },
+    { name: 'HTML/CSS', aliases: ['html', 'css', 'html5', 'css3'] },
+    { name: 'R', aliases: ['r programming', 'rstudio'] }
+  ],
+  frontend: [
+    { name: 'React', aliases: ['react', 'reactjs', 'react.js'] },
+    { name: 'Next.js', aliases: ['next.js', 'nextjs'] },
+    { name: 'Vue', aliases: ['vue', 'vuejs', 'vue.js'] },
+    { name: 'Angular', aliases: ['angular'] },
+    { name: 'Tailwind CSS', aliases: ['tailwind', 'tailwindcss', 'tailwind css'] },
+    { name: 'Redux', aliases: ['redux'] },
+    { name: 'Responsive Design', aliases: ['responsive design', 'responsive ui', 'mobile-first'] },
+    { name: 'Accessibility', aliases: ['accessibility', 'a11y', 'wcag'] }
+  ],
+  backend: [
+    { name: 'Node.js', aliases: ['node.js', 'nodejs', 'node'] },
+    { name: 'Express', aliases: ['express', 'expressjs', 'express.js'] },
+    { name: 'FastAPI', aliases: ['fastapi'] },
+    { name: 'Django', aliases: ['django'] },
+    { name: 'Flask', aliases: ['flask'] },
+    { name: 'Spring Boot', aliases: ['spring boot', 'spring'] },
+    { name: 'Hibernate / JPA', aliases: ['hibernate', 'spring data jpa', 'jpa'] },
+    { name: 'REST APIs', aliases: ['rest api', 'rest apis', 'restful', 'rest'] },
+    { name: 'GraphQL', aliases: ['graphql'] },
+    { name: 'PostgreSQL', aliases: ['postgresql', 'postgres'] },
+    { name: 'MySQL', aliases: ['mysql'] },
+    { name: 'MongoDB', aliases: ['mongodb', 'mongo'] },
+    { name: 'Redis', aliases: ['redis'] },
+    { name: 'Microservices', aliases: ['microservices', 'microservice'] }
+  ],
+  data_ai: [
+    { name: 'Machine Learning', aliases: ['machine learning', 'ml'] },
+    { name: 'Deep Learning', aliases: ['deep learning', 'neural networks'] },
+    { name: 'Computer Vision', aliases: ['computer vision', 'opencv', 'yolov8', 'yolo', 'ocr', 'tesseract', 'easyocr'] },
+    { name: 'NLP', aliases: ['nlp', 'natural language processing'] },
+    { name: 'LLM / Generative AI', aliases: ['llm', 'llms', 'generative ai', 'genai', 'prompt engineering', 'rag'] },
+    { name: 'PyTorch', aliases: ['pytorch'] },
+    { name: 'TensorFlow', aliases: ['tensorflow'] },
+    { name: 'Scikit-learn', aliases: ['scikit-learn', 'sklearn'] },
+    { name: 'Pandas', aliases: ['pandas'] },
+    { name: 'NumPy', aliases: ['numpy'] },
+    { name: 'Data Visualization', aliases: ['data visualization', 'tableau', 'power bi', 'matplotlib'] },
+    { name: 'Excel', aliases: ['excel', 'microsoft excel', 'spreadsheets'] },
+    { name: 'Statistics', aliases: ['statistics', 'statistical analysis', 'a/b testing', 'hypothesis testing'] }
+  ],
+  cloud_devops: [
+    { name: 'Git', aliases: ['git', 'github', 'gitlab', 'version control'] },
+    { name: 'Docker', aliases: ['docker', 'containers', 'containerization'] },
+    { name: 'Kubernetes', aliases: ['kubernetes', 'k8s'] },
+    { name: 'AWS', aliases: ['aws', 'amazon web services', 'ec2', 's3', 'lambda'] },
+    { name: 'GCP', aliases: ['gcp', 'google cloud', 'google cloud platform'] },
+    { name: 'Azure', aliases: ['azure', 'microsoft azure'] },
+    { name: 'CI/CD', aliases: ['ci/cd', 'cicd', 'github actions', 'jenkins'] },
+    { name: 'Postman', aliases: ['postman'] },
+    { name: 'Maven', aliases: ['maven'] },
+    { name: 'Vercel', aliases: ['vercel'] },
+    { name: 'Android', aliases: ['android'] },
+    { name: 'Cybersecurity', aliases: ['cybersecurity', 'network security'] },
+    { name: 'Linux', aliases: ['linux', 'unix', 'bash', 'shell scripting'] },
+    { name: 'Testing', aliases: ['unit testing', 'integration testing', 'jest', 'pytest', 'playwright', 'cypress', 'tdd'] }
+  ],
+  product_soft: [
+    { name: 'Agile / Scrum', aliases: ['agile', 'scrum', 'kanban', 'sprint'] },
+    { name: 'Figma', aliases: ['figma', 'wireframing', 'prototyping', 'ui/ux'] },
+    { name: 'Product Analytics', aliases: ['product analytics', 'kpis', 'metrics', 'mixpanel', 'google analytics'] },
+    { name: 'Communication', aliases: ['communication', 'cross-functional', 'stakeholder', 'presentation'] },
+    { name: 'Problem Solving', aliases: ['problem solving', 'problem-solving', 'analytical', 'debugging'] },
+    { name: 'DSA', aliases: ['data structures', 'algorithms', 'dsa', 'problem-solving'] },
+    { name: 'System Design', aliases: ['system design', 'scalability', 'architecture'] },
+    { name: 'Documentation', aliases: ['documentation', 'technical writing', 'api docs'] }
+  ]
+};
+
+export const STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'but', 'if', 'then', 'else', 'when', 'while',
+  'for', 'from', 'to', 'of', 'in', 'on', 'at', 'by', 'with', 'about', 'as',
+  'into', 'like', 'through', 'after', 'over', 'between', 'out', 'against',
+  'during', 'without', 'before', 'under', 'around', 'among', 'is', 'are',
+  'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does',
+  'did', 'will', 'would', 'shall', 'should', 'can', 'could', 'may', 'might',
+  'must', 'we', 'you', 'they', 'our', 'your', 'their', 'this', 'that', 'these',
+  'those', 'who', 'what', 'which', 'where', 'how', 'all', 'any', 'both',
+  'each', 'more', 'most', 'other', 'some', 'such', 'no', 'not', 'only', 'own',
+  'same', 'so', 'than', 'too', 'very', 'just', 'also', 'work', 'working',
+  'team', 'role', 'company', 'intern', 'internship', 'job', 'position',
+  'looking', 'seeking', 'candidate', 'ideal', 'required', 'preferred',
+  'responsibilities', 'requirements', 'qualifications', 'experience',
+  'ability', 'strong', 'good', 'great', 'skills', 'knowledge', 'using',
+  'build', 'building', 'develop', 'developing', 'help', 'support', 'join',
+  'year', 'years', 'plus', 'degree', 'bachelor', 'student', 'students',
+  'currently', 'pursuing', 'opportunity', 'environment', 'fast', 'paced'
+]);

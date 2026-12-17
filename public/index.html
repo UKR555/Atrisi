@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextStep AI — Application Tracker &amp; Resume Match Coach</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">NS</div>
+        <div>
+          <h1>NextStep AI</h1>
+          <p class="brand-sub">Application Tracker &amp; Resume Next-Step Coach</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="openResumeBtn" class="btn btn-secondary" type="button">
+          Edit Resume
+        </button>
+        <button id="openAiSettingsBtn" class="btn btn-ghost" type="button">
+          AI Mode: Built-in
+        </button>
+        <button id="openPitchBtn" class="btn btn-ghost" type="button">Demo Pitch</button>
+        <a href="/api/export.csv" class="btn btn-ghost">Export CSV</a>
+        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Overview metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Tracked Applications</span>
+        <strong id="kpiTotal" class="kpi-value">0</strong>
+        <span id="kpiProfileNote" class="kpi-meta">Across all platforms</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Avg Resume Match</span>
+        <strong id="kpiAvgMatch" class="kpi-value">0%</strong>
+        <span class="kpi-meta">Based on your current resume</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Action Queue Today</span>
+        <strong id="kpiActions" class="kpi-value">0</strong>
+        <span class="kpi-meta">Prioritized next steps</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Active Pipeline</span>
+        <strong id="kpiActive" class="kpi-value">0</strong>
+        <span class="kpi-meta">Applied, OA &amp; Interviews</span>
+      </article>
+    </section>
+
+    <!-- Primary Two-Column Workspace -->
+    <section class="workspace-grid">
+      <!-- Left: Recommended Next Steps -->
+      <section class="panel" aria-labelledby="queueHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="queueHeading">Recommended Next Steps</h2>
+            <p class="panel-subtitle">Smart priorities ranked by deadlines, follow-ups, and skill gaps</p>
+          </div>
+          <span id="queueCountPill" class="pill pill-indigo">0 actions</span>
+        </div>
+
+        <div id="actionQueueList" class="queue-list"></div>
+      </section>
+
+      <!-- Right: Quick Resume-vs-JD Analyzer -->
+      <section class="panel" aria-labelledby="analyzerHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="analyzerHeading">Analyze New Job &amp; Get Next Steps</h2>
+            <p class="panel-subtitle">Paste any job description to check your resume match before applying</p>
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-label">Try sample JD:</span>
+          <button class="chip-btn" type="button" data-sample="frontend">Frontend Intern</button>
+          <button class="chip-btn" type="button" data-sample="ml">AI / Data Intern</button>
+          <button class="chip-btn" type="button" data-sample="backend">Backend Intern</button>
+        </div>
+
+        <form id="analyzerForm" class="form-stack">
+          <div class="form-row-2">
+            <label class="field">
+              <span>Company *</span>
+              <input id="inputCompany" type="text" placeholder="e.g. Stripe" required />
+            </label>
+            <label class="field">
+              <span>Role *</span>
+              <input id="inputRole" type="text" placeholder="e.g. SWE Intern" required />
+            </label>
+          </div>
+
+          <div class="form-row-3">
+            <label class="field">
+              <span>Platform</span>
+              <select id="inputPlatform">
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Company Portal">Company Portal</option>
+                <option value="College Placement Cell">College Placement Cell</option>
+                <option value="Wellfound">Wellfound</option>
+                <option value="Referral">Referral</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="inputStatus">
+                <option value="Saved">Saved</option>
+                <option value="Applied">Applied</option>
+                <option value="Assessment">Assessment</option>
+                <option value="Interview">Interview</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Deadline</span>
+              <input id="inputDeadline" type="date" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Job URL (optional)</span>
+            <input id="inputUrl" type="url" placeholder="https://..." />
+          </label>
+
+          <label class="field">
+            <span>Job Description *</span>
+            <textarea id="inputJd" rows="5" placeholder="Paste the job description or requirements here..." required></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button id="analyzeBtn" class="btn btn-secondary" type="button">Analyze Match</button>
+            <button id="saveAppBtn" class="btn btn-primary" type="submit">Save to Tracker</button>
+          </div>
+        </form>
+
+        <!-- Live Match Preview -->
+        <div id="analysisPreview" class="analysis-preview hidden" aria-live="polite">
+          <div class="preview-top">
+            <div class="score-badge" id="previewScoreBadge">
+              <span id="previewScore">0%</span>
+            </div>
+            <div>
+              <div class="preview-readiness-row">
+                <strong id="previewReadiness">Ready</strong>
+                <span id="previewWorkMode" class="pill pill-muted">Remote</span>
+              </div>
+              <p id="previewSummaryText" class="preview-note"></p>
+            </div>
+          </div>
+
+          <div class="skills-split">
+            <div>
+              <h3 class="mini-heading">Matched Skills</h3>
+              <div id="previewMatched" class="tag-list"></div>
+            </div>
+            <div>
+              <h3 class="mini-heading">Missing / Add to Resume</h3>
+              <div id="previewMissing" class="tag-list"></div>
+            </div>
+          </div>
+
+          <div id="previewNextStepsWrap" class="preview-steps">
+            <h3 class="mini-heading">Recommended Next Steps</h3>
+            <ul id="previewNextSteps" class="step-bullets"></ul>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Live Job Finder & Auto-Match -->
+    <section class="panel" aria-labelledby="liveJobsHeading">
+      <div class="panel-header live-jobs-header">
+        <div>
+          <h2 id="liveJobsHeading">Live Job Search &amp; Auto-Match</h2>
+          <p class="panel-subtitle">Searches live openings from Remotive, Arbeitnow &amp; Himalayas and scores them against your resume</p>
+        </div>
+        <div class="live-search-controls">
+          <button id="autoMatchBtn" class="btn btn-secondary btn-sm" type="button">Auto-Match My Resume</button>
+        </div>
+      </div>
+
+      <form id="liveJobSearchForm" class="live-search-bar">
+        <input id="liveQueryInput" type="search" placeholder="Search role or skill (e.g. react, python, software, intern) — leave blank to match your resume" />
+        <label class="checkbox-pill">
+          <input id="liveInternOnly" type="checkbox" />
+          <span>Intern / Entry-Level</span>
+        </label>
+        <label class="checkbox-pill">
+          <input id="liveRemoteOnly" type="checkbox" />
+          <span>Remote Only</span>
+        </label>
+        <button id="liveSearchBtn" class="btn btn-primary" type="submit">Search Live Jobs</button>
+      </form>
+
+      <div id="liveSearchMeta" class="live-meta hidden"></div>
+      <div id="liveJobsList" class="live-jobs-grid">
+        <div class="empty-state">
+          Click <strong>Auto-Match My Resume</strong> or enter a skill/role above to fetch real live openings and see your resume match + next steps.
+        </div>
+      </div>
+    </section>
+
+    <!-- Application Tracker Table/Cards -->
+    <section class="panel tracker-panel" aria-labelledby="trackerHeading">
+      <div class="panel-header tracker-header">
+        <div>
+          <h2 id="trackerHeading">Application Tracker</h2>
+          <p class="panel-subtitle">Update statuses in one click, inspect skill gaps, or draft follow-ups</p>
+        </div>
+
+        <div class="tracker-controls">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search company, role, or skill..." />
+        </div>
+      </div>
+
+      <div id="statusFilters" class="filter-tabs" role="tablist" aria-label="Filter by status">
+        <button class="tab-btn active" type="button" data-status="All">All</button>
+        <button class="tab-btn" type="button" data-status="Saved">Saved</button>
+        <button class="tab-btn" type="button" data-status="Applied">Applied</button>
+        <button class="tab-btn" type="button" data-status="Assessment">Assessment</button>
+        <button class="tab-btn" type="button" data-status="Interview">Interview</button>
+        <button class="tab-btn" type="button" data-status="Offer">Offer</button>
+        <button class="tab-btn" type="button" data-status="Rejected">Rejected</button>
+      </div>
+
+      <div id="trackerList" class="tracker-list"></div>
+    </section>
+  </main>
+
+  <!-- Resume Editor Modal -->
+  <div id="resumeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+    <div class="modal-backdrop" data-close="resumeModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="resumeModalTitle">Your Resume Profile</h2>
+          <p class="panel-subtitle">Updating your resume automatically refreshes match scores across all applications</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="resumeModal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="resumeForm" class="form-stack">
+        <div class="form-row-2">
+          <label class="field">
+            <span>Your Name</span>
+            <input id="profileName" type="text" placeholder="Your full name" />
+          </label>
+          <label class="field">
+            <span>Target Role</span>
+            <input id="profileTarget" type="text" placeholder="e.g. Software Engineering Intern" />
+          </label>
+        </div>
+
+        <div class="upload-row">
+          <label class="btn btn-ghost file-label">
+            Upload .pdf / .txt / .md Resume
+            <input id="resumeFileInput" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" hidden />
+          </label>
+          <span id="resumeFileHint" class="panel-subtitle">Parses PDF text automatically or paste below</span>
+        </div>
+
+        <label class="field">
+          <span>Resume Text</span>
+          <textarea id="profileResumeText" rows="11" placeholder="Paste your skills, projects, and experience..."></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close="resumeModal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save &amp; Recalculate Matches</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Detail Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailModalTitle">Application Details</h2>
+          <p id="detailSubtitle" class="panel-subtitle"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close="detailModal" aria-label="Close">✕</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Follow-Up Draft Modal -->
+  <div id="followUpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="followUpModalTitle">
+    <div class="modal-backdrop" data-close="followUpModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="followUpModalTitle">Follow-Up Message Draft</h2>
+          <p id="followUpSubtitle" class="panel-subtitle"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close="followUpModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="form-stack">
+        <label class="field">
+          <span>Subject</span>
+          <input id="followUpSubject" type="text" readonly />
+        </label>
+        <label class="field">
+          <span>Message Body</span>
+          <textarea id="followUpBody" rows="9"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button id="aiEnhanceFollowUpBtn" class="btn btn-ghost" type="button">Rewrite with AI Coach</button>
+          <button id="copyFollowUpBtn" class="btn btn-secondary" type="button">Copy Message</button>
+          <button id="markFollowedUpBtn" class="btn btn-primary" type="button">Mark as Followed Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional AI Coach Settings Modal -->
+  <div id="aiSettingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+    <div class="modal-backdrop" data-close="aiSettingsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="aiSettingsTitle">AI Coach Engine Settings</h2>
+          <p class="panel-subtitle">Works 100% offline with the Built-in Smart Engine, or optionally plug in your own Gemini / OpenAI key</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="aiSettingsModal" aria-label="Close">✕</button>
+      </div>
+      <form id="aiSettingsForm" class="form-stack">
+        <label class="field">
+          <span>Engine Mode</span>
+          <select id="aiProviderSelect">
+            <option value="builtin">Built-in Smart Engine (Instant, Zero API Key)</option>
+            <option value="gemini">Google Gemini (gemini-2.0-flash — BYOK)</option>
+            <option value="openai">OpenAI (gpt-4o-mini — BYOK)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Optional API Key (stored only in your browser localStorage)</span>
+          <input id="aiApiKeyInput" type="password" placeholder="Leave blank for Built-in Smart Engine" />
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close="aiSettingsModal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save AI Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 30-Second Demo & Pitch Guide Modal -->
+  <div id="pitchModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pitchTitle">
+    <div class="modal-backdrop" data-close="pitchModal"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="pitchTitle">30-Second Cohort Pitch &amp; Demo Script</h2>
+          <p class="panel-subtitle">ATRISI Amplify with AI • Reference ID: 1036a2cd-9f10-4e22-8e0e-cf3fb1efa3cb</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="pitchModal" aria-label="Close">✕</button>
+      </div>
+      <div class="detail-body">
+        <div class="detail-section">
+          <h3>Your 30-Second Pitch</h3>
+          <p style="margin:0;font-size:0.9rem;">
+            "Students applying to internships waste hours maintaining messy spreadsheets and manually Ctrl+F checking resumes against job descriptions. <strong>NextStep AI</strong> replaces that workflow: it fetches live openings across Remotive, Arbeitnow, and Himalayas, parses your PDF resume, scores your exact skill match, and gives you a prioritized <strong>Recommended Next Steps</strong> queue—whether that's adding missing skills before a deadline or sending a 1-click follow-up after 7 days."
+          </p>
+        </div>
+        <div class="detail-section">
+          <h3>60-Second Live Demo Flow</h3>
+          <ol class="step-bullets">
+            <li><strong>Step 1 (Your Resume):</strong> Click <em>Edit Resume</em> to show your real PDF resume parsed directly in Node.js (zero paid dependencies).</li>
+            <li><strong>Step 2 (Live Search &amp; Match):</strong> Click <em>Auto-Match My Resume</em> to fetch real jobs online, ranked by match score with missing skills and next steps.</li>
+            <li><strong>Step 3 (Track &amp; Act):</strong> Click <em>Track &amp; Tailor</em> on a live job, then show the <em>Recommended Next Steps</em> queue and 1-click <em>Draft Follow-Up</em> modal + <em>Export CSV</em>.</li>
+          </ol>
+        </div>
+        <div class="detail-section">
+          <h3>How It Works Under the Hood (If Asked)</h3>
+          <ul class="step-bullets">
+            <li><strong>Zero-dependency Node.js backend:</strong> Custom FlateDecode PDF parser (`zlib`), skill-alias NLP matcher, action-queue prioritizer, and multi-source live job aggregator.</li>
+            <li><strong>Hybrid AI Architecture:</strong> Instant offline built-in engine by default, plus optional Gemini/OpenAI BYOK rewrite mode for natural-language bullet and email tailoring.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

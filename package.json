@@ -1,0 +1,22 @@
+{
+  "name": "nextstep-ai",
+  "version": "1.0.0",
+  "description": "AI-powered internship & job application tracker with resume keyword matching and next-step recommendations.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "internship-tracker",
+    "resume-matcher",
+    "ats",
+    "career-assistant",
+    "next-steps"
+  ],
+  "license": "MIT"
+}
